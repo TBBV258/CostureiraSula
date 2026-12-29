@@ -87,13 +87,13 @@ function formCliente(c) {
 function novaFicha(cid) {
   const ant = fichasDe(cid)[0];
   abrir(`<h2 id="dlg-titulo">Nova ficha para ${esc(cliente(cid).name)}</h2>
-    <fieldset class="opcoes escolha"><legend>O que vai costurar?</legend>${Object.entries(PECAS).map(([k, p], i) => `<label><input type="radio" name="peca" value="${k}"${i ? '' : ' checked'}><span class="icone">${Manequim.icone(k)}</span>${p.nome}</label>`).join('')}</fieldset>
+    <fieldset class="opcoes escolha"><legend>O que vai costurar?</legend>${Object.entries(PECAS).map(([k, p], i) => `<label><input type="radio" name="peca" value="${k}"${(pecaSugerida ? k === pecaSugerida : !i) ? ' checked' : ''}><span class="icone">${Manequim.icone(k)}</span>${p.nome}</label>`).join('')}</fieldset>
     <label class="campo">Nome da ficha<input name="name" maxlength="80" autocomplete="off" placeholder="Ex.: vestido para o casamento da irmã"></label>
     <label class="campo">Data de entrega<input name="entrega" type="date"></label>
     ${ant ? `<label class="ver"><input type="checkbox" name="copiar" checked>Começar com as medidas de ${data(ant.createdAt)}</label>` : ''}
     <div class="acoes"><button class="b">Tirar medidas</button><button class="b vazio" type="button" data-ac="fechar">Agora não</button></div>`, v => {
     const f = arrumar.fichas({ id: novoId(), clientId: cid, peca: v.peca, name: v.name.trim() || PECAS[v.peca].nome, entrega: v.entrega, measurements: v.copiar ? { ...ant.measurements } : {}, ease: {} });
-    Dados.fichas.push(f); gravar('fichas'); ativa = null; todas = false; vestida = false; ir('ficha-' + f.id);
+    Dados.fichas.push(f); gravar('fichas'); pecaSugerida = null; ativa = null; todas = false; vestida = false; ir('ficha-' + f.id);
   }, () => { if (location.hash !== '#cliente-' + cid && !/^#ficha/.test(location.hash)) ir('cliente-' + cid); });
 }
 
@@ -320,7 +320,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-ac]'); if (!b) return;
   const id = +b.dataset.id, f = fichaAtual();
   ({
-    'fechar': () => dlg.close(), 'novo-cliente': () => formCliente(), 'editar-cliente': () => formCliente(cliente(id)), 'exemplo': exemplo, 'nova-ficha': () => novaFicha(id),
+    'fechar': () => dlg.close(), 'novo-cliente': () => { pecaSugerida = null; formCliente(); }, 'editar-cliente': () => formCliente(cliente(id)), 'exemplo': exemplo, 'nova-ficha': () => novaFicha(id),
     'apagar-cliente': () => { const n = cliente(id).name; dlg.close(); apagar({ clientes: x => x.id === id, fichas: x => x.clientId === id }, `${n} apagado.`, () => ir('clientes')); },
     'apagar-ficha': () => { const c = f.clientId; apagar({ fichas: x => x.id === f.id }, `Ficha «${f.name}» apagada.`, () => ir(cliente(c) ? 'cliente-' + c : 'clientes')); },
     'todas': () => { todas = !todas; verFicha(f); }, 'guia': () => abrirGuia(f), 'vestir': () => { vestida = !vestida; desenhar(f); }, 'imprimir': () => imprimir(f), 'copiar': () => copiar(textoFicha(f), 'Ficha copiada. Cole no WhatsApp ou num documento.'),
@@ -361,6 +361,7 @@ tela.addEventListener('change', async e => {
   else if (d.f === 'modeloId') { f.modeloId = idNum(t.value); gravar('fichas'); $('#resumo').innerHTML = resumo(f); }
   else if (d.f === 'peca') { if (f.name === PECAS[f.peca].nome) f.name = PECAS[t.value].nome; f.peca = t.value; todas = false; gravar('fichas'); verFicha(f); $('.dados').open = true; $('[data-f=peca]').focus(); }
 });
+document.addEventListener('provador:medir', () => formCliente());
 /* Enter passa para a medida seguinte. */
 tela.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !e.target.dataset?.m) return;

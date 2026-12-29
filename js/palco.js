@@ -41,13 +41,7 @@ function criarFita(el, ler, mudar) {
 }
 
 /* ---------- página de início ---------- */
-const MONTRA = [
-  { peca: 'vestido', frase: 'Um vestido começa na cintura', medida: 'waist', cor: '#38b6ff' },
-  { peca: 'blusa', frase: 'Uma blusa começa no busto', medida: 'bust', cor: '#ffd534' },
-  { peca: 'saia', frase: 'Uma saia começa na anca', medida: 'hip', cor: '#ff8a6b' },
-  { peca: 'calcas', frase: 'Umas calças começam no comprimento', medida: 'outseam', cor: '#b9a8ff' },
-  { peca: 'casaco', frase: 'Um casaco começa no peito', medida: 'chest', cor: '#8fdcff' }
-];
+const MONTRA = ['vestido', 'blusa', 'saia', 'calcas', 'casaco'].map(peca => ({ peca }));
 const PASSOS = [
   ['Escolha a peça', 'Cada peça pede as suas medidas. Uma saia pede cinco, um vestido pede dezanove. A ficha mostra só as que vai usar.'],
   ['Siga a fita', 'A fita aparece no sítio certo do corpo, com a explicação ao lado. Meça, escreva o número e passe à seguinte.'],
@@ -56,33 +50,11 @@ const PASSOS = [
 ];
 let aoRolar = null;
 function montarInicio(tela, temClientes) {
-  let n = 0, medidas = {};
-  tela.innerHTML = `<div class="inicio"><section class="heroi" aria-roledescription="carrossel" aria-label="Peças">
-    <div class="heroi-texto"><div id="frase" aria-live="polite"></div><p>Guarde as medidas de cada cliente e tenha-as prontas para a próxima costura.</p>
-      <div class="acoes">${temClientes ? '<a class="b" href="#clientes">Abrir os meus clientes</a><button class="b vazio" data-ac="novo-cliente">Adicionar cliente</button>' : '<button class="b" data-ac="novo-cliente">Adicionar cliente</button><button class="b vazio" data-ac="exemplo">Ver com um exemplo</button>'}</div></div>
-    <div class="heroi-palco"><div class="figura" id="montra"></div></div>
-    <div class="heroi-pecas" role="group" aria-label="Escolher peça">${MONTRA.map((s, i) => `<button type="button" data-slide="${i}" aria-pressed="false">${Manequim.icone(s.peca)}<span>${PECAS[s.peca].nome.replace(' ou camisa', '')}</span></button>`).join('')}</div>
-    <div class="heroi-fita"><p><b id="valor"></b> Arraste a fita e veja a peça mudar.</p><div class="fita" id="fita-montra" aria-hidden="true"></div></div>
-  </section>
+  tela.innerHTML = `<div class="inicio">${htmlProvador(temClientes)}
   <section class="percurso" aria-label="Como funciona"><div class="percurso-palco"><div class="figura" id="percurso-fig"></div><p id="percurso-nota" aria-hidden="true"></p></div>
     <ol>${PASSOS.map(([t, d]) => `<li><h2>${t}</h2><p>${d}</p></li>`).join('')}</ol></section>
   <section class="fecho"><h2>O próximo cliente já pode entrar</h2><button class="b" data-ac="novo-cliente">Adicionar cliente</button><p>As fichas ficam guardadas neste aparelho e só aqui.</p></section></div>`;
-  const q = s => tela.querySelector(s), heroi = q('.heroi'), palco = criarPalco(q('#montra')); let fita;
-  const valor = () => medidas[MONTRA[n].medida] || tipico(MONTRA[n].medida, 'mulher');
-  function pintar(rapido) {
-    const s = MONTRA[n];
-    palco.mostrar({ medidas, peca: s.peca, ativa: s.medida, folga: AJUSTES.justo.v }, rapido);
-    q('#valor').textContent = `${nomeMedida(s.medida, s.medida === 'chest' ? 'homem' : 'mulher')}: ${String(valor()).replace('.', ',')} cm.`;
-  }
-  function slide(i, rapido) {
-    n = (i + MONTRA.length) % MONTRA.length; medidas = {}; const s = MONTRA[n];
-    heroi.style.setProperty('--cor', s.cor); q('#frase').innerHTML = `<h1>${s.frase}</h1>`;
-    tela.querySelectorAll('[data-slide]').forEach((b, j) => b.setAttribute('aria-pressed', j === n));
-    pintar(rapido); fita ? fita.por(valor()) : (fita = criarFita(q('#fita-montra'), valor, v => { medidas[MONTRA[n].medida] = Math.min(180, Math.max(20, v)); pintar(true); }));
-  }
-  q('.heroi-pecas').onclick = e => { const b = e.target.closest('[data-slide]'); if (b) slide(+b.dataset.slide); };
-  q('.heroi-pecas').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); slide(n + d); tela.querySelectorAll('[data-slide]')[n].focus(); } };
-  slide(0, true);
+  const q = s => tela.querySelector(s); montarProvador(q('.provador'));
 
   /* Percurso: o scroll escolhe o passo, move a fita e alarga a folga. */
   const fig = criarPalco(q('#percurso-fig')), nota = q('#percurso-nota'), itens = [...tela.querySelectorAll('.percurso li')]; let antes = '';

@@ -1,110 +1,29 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Costureira Sula - Agenda de Medidas</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costureira Sula</title>
+<meta name="claude:search" content="Fichas de medidas de costura para cada cliente, em português. A costureira escolhe o cliente e a peça, escreve as medidas ou arrasta uma fita métrica, e uma figura mostra onde medir e veste a peça. Tem página de início animada e um modo passo a passo. Calcula folgas, compara com medidas anteriores e guarda modelos. Azul e branco com fita amarela.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <header class="top-header">
-        <div class="header-left">
-         <img src="logo.png" alt="Logo Sula" class="header-logo">
-        </div>
-        <div class="header-right">
-            <button id="theme-toggle" class="theme-toggle" aria-label="Alternar tema">
-                <i class="fas fa-moon"></i>
-            </button>
-          
-                 <h1 class="app-title">Costureira Sula</h1>
-            <span class="app-subtitle">Agenda de Medidas</span>
-        </div>
-    </header>
-    <div class="app-container">
-        <header class="app-header">
-            <div class="header-content">
-                
-                <div class="header-actions">
-                    <a href="clientes.html" class="btn btn-outline">
-                        <i class="fas fa-users"></i> Clientes
-                    </a>
-                     <a href="modelos.html" class="btn btn-outline">
-                        <i class="fas fa-tshirt"></i> Modelos
-                    </a>
-                    
-                </div>
-            </div>
-        </header>
-
-        <div class="app-content">
-            <aside class="sidebar">
-                <div class="profile-selector">
-                    <select id="profile-select" class="profile-select">
-                        <option value="">Selecionar Perfil</option>
-                    </select>
-                    <button id="new-profile" class="btn btn-primary">
-                        <i class="fas fa-plus"></i> Novo
-                    </button>
-                </div>
-
-                <nav class="step-nav">
-                    <div class="step-item active" data-step="1">
-                        <div class="step-number">1</div>
-                        <div class="step-title">Dados Básicos</div>
-                    </div>
-                    <div class="step-item" data-step="2">
-                        <div class="step-number">2</div>
-                        <div class="step-title">Medidas do Corpo</div>
-                    </div>
-                    <div class="step-item" data-step="3">
-                        <div class="step-number">3</div>
-                        <div class="step-title">Folgas</div>
-                    </div>
-                </nav>
-
-                <div class="export-actions">
-                    <button id="export-json" class="btn btn-secondary">
-                        <i class="fas fa-file-export"></i> Exportar JSON
-                    </button>
-                    <button id="export-pdf" class="btn btn-secondary">
-                        <i class="fas fa-file-pdf"></i> Exportar PDF
-                    </button>
-                </div>
-            </aside>
-
-            <main class="main-content">
-                <div id="step-content">
-                    <!-- Step content will be loaded here dynamically -->
-                </div>
-
-                <div class="form-navigation">
-                    <button id="prev-step" class="btn btn-outline" disabled>
-                        <i class="fas fa-arrow-left"></i> Voltar
-                    </button>
-                    <div class="step-indicator">
-                        <span id="current-step">1</span> de <span>3</span>
-                    </div>
-                    <button id="next-step" class="btn btn-primary">
-                        Próximo <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
-            </main>
-
-            <aside class="visualization">
-                <div class="visualization-header">
-                    <h3>Visualização</h3>
-                </div>
-                <div class="model-container" id="model-visualization">
-                    <div class="model-placeholder">
-                        <i class="fas fa-ruler-combined"></i>
-                        <p>Selecione uma medida para visualização</p>
-                    </div>
-                </div>
-            </aside>
-        </div>
-    </div>
-
-    <script src="js/app.js" type="module"></script>
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="#inicio"><img src="logo.png" alt="Costureira Sula" width="92" height="66"></a>
+  <nav aria-label="Principal"><a href="#clientes" data-nav="clientes">Clientes</a><a href="#modelos" data-nav="modelos">Modelos</a><a href="#copia" data-nav="copia">Cópia</a></nav>
+  <button id="tema" class="so-icone" type="button" aria-label="Mudar entre claro e escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18" fill="currentColor" fill-opacity=".001"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+</header>
+<main id="conteudo" tabindex="-1"></main>
+<dialog id="dialogo" aria-labelledby="dlg-titulo"></dialog>
+<dialog id="guia" aria-label="Medir passo a passo"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<section id="impressao" aria-hidden="true"></section>
+<script src="js/medidas.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/manequim.js"></script>
+<script src="js/palco.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
